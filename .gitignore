@@ -1,0 +1,17 @@
+node_modules/
+.checks/
+.next/
+.venv/
+__pycache__/
+*.db*
+*.log
+.env*
+!.env.example
+.pytest_cache/
+.coverage
+.ruff_cache/
+test-results/
+*.tsbuildinfo
+
+/DesignCritic.zip
+.neon
