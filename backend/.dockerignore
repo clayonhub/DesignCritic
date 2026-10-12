@@ -1,0 +1,7 @@
+.venv
+*.log
+*.db*
+.coverage
+.*cache
+.env*
+__pycache__
