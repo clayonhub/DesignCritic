@@ -1,0 +1,46 @@
+name: Verify DesignCritic
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:test-only@localhost/postgres
+      REDIS_URL: redis://localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          ruff check --select F .
+          alembic upgrade head
+          python retrieval.py
+          python -m pytest --cov=.
+          python evaluate.py
+          uvicorn main:app > /tmp/api.log 2>&1 &
+      - working-directory: frontend
+        run: |
+          npm ci
+          npx eslint app
+          npx tsc --noEmit
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run start &
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3000/api/v1/health
+          npm test
+      - run: docker compose build
