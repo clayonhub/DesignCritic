@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: designcritic
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deployment/free/Dockerfile
+    dockerContext: .
+    healthCheckPath: /live
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SECURE_COOKIE
+        value: "1"
+      - key: DAILY_USD
+        value: "0"
+      - key: DAILY_TOKENS
+        value: "0"
+      - key: LANGFUSE_ENABLED
+        value: "0"
