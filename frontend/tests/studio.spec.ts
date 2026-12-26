@@ -22,6 +22,9 @@ test("guest review, comparison, version and export", async ({ page: p }) => {
   p.on("pageerror", (e) => console.error(e.message));
   await p.goto("/");
   const btn = (name: string) => p.getByRole("button", { name, exact: true });
+  await btn("Guest").click();
+  await expect(p.getByRole("dialog")).toContainText("Google sign-in");
+  await btn("Close").click();
   await btn("Try Playground").click();
   await expect(p.locator(".react-flow__node")).toHaveCount(5);
   await p.waitForTimeout(750);
@@ -30,7 +33,8 @@ test("guest review, comparison, version and export", async ({ page: p }) => {
   await expect(p.getByText("Database bottleneck")).toBeVisible();
   await btn("Simulate").click();
   await expect(p.getByText("900", { exact: true }).first()).toBeVisible();
-  await btn("AI Review").click();
+  await btn("Free review").click();
+  await expect(p.getByText("AI reviews · Coming soon")).toBeVisible();
   await btn("Preview recommendation").click({ timeout: 40000 });
   await expect(p.getByText("Trade-off detected")).toBeVisible();
   await p.screenshot({ path: "../docs/review.png" });

@@ -8,7 +8,7 @@ Build a distributed system on a canvas, stress it with synthetic traffic, and ch
 
 1. Open **Try Playground**. The preloaded design sends 3,000 requests/s through a balancer to two checkout servers sharing one database.
 2. Choose **Validate**, then **Simulate**. The analytical model caps the database at 900 requests/s.
-3. Choose **AI Review → Preview recommendation**. The deterministic reviewer models four independent database instances. Capacity increases, but promotion remains unconfigured.
+3. Choose **Free review → Preview recommendation**. The deterministic reviewer models four independent database instances. Capacity increases, but promotion remains unconfigured.
 4. Choose **Apply change → Simulate**. Compare 900 and 3,000 successful requests/s under the same illustrative workload. Real databases do not automatically scale writes linearly.
 5. Click an empty canvas area to configure an outage, switch to SimPy or change traffic. Select an edge to edit its protocol or route percentage.
 

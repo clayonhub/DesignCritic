@@ -4,7 +4,7 @@ import {
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Blocks,
   Moon,
@@ -66,6 +66,8 @@ function Preview({ graph }: { graph: Graph }) {
   );
 }
 function App() {
+  const account = useRef<HTMLDialogElement>(null);
+  const [logoutError, setLogoutError] = useState(false);
   const [page, go] = useState("Home"),
     [dark, theme] = useState(false),
     [error, fail] = useState("");
@@ -74,6 +76,9 @@ function App() {
     templates: Template[];
     groups: Record<string, string>;
     oauth: boolean;
+    authenticated: boolean;
+    google: boolean;
+    liveAI: boolean;
   }>({ queryKey: ["library"], queryFn: () => api("/components") });
   const { open, graph } = useDesign();
   function navigate(p: string) {
@@ -155,13 +160,39 @@ function App() {
         >
           {dark ? <Sun /> : <Moon />}
         </button>
-        {data.oauth ? (
-          <a href="/api/v1/login">Sign in</a>
-        ) : (
-          <span className="avatar" title="Guest">
-            G
-          </span>
-        )}
+        <button onClick={() => account.current?.showModal()}>
+          {data.authenticated ? "Account" : data.oauth ? "Sign in" : "Guest"}
+        </button>
+        <dialog ref={account} className="account-panel" aria-labelledby="account-title">
+          <form method="dialog">
+            <h2 id="account-title">{data.authenticated ? "Your account" : "Guest workspace"}</h2>
+            {data.authenticated ? (
+              <>
+                <p>You’re signed in. Save your changes before signing out.</p>
+                <button type="button" onClick={async () => {
+                  try {
+                    await api("/logout", {});
+                    history.replaceState(null, "", "/");
+                    location.reload();
+                  } catch { setLogoutError(true); }
+                }}>Sign out</button>
+                {logoutError && <p role="alert">Sign out failed. Please try again.</p>}
+              </>
+            ) : (
+              <>
+                <p>Your saved designs are linked to a guest cookie in this browser. Export a copy before clearing cookies or switching devices.</p>
+                {data.oauth ? (
+                  <>
+                    <p>Guest designs won’t transfer when you sign in.</p>
+                    <a href="/api/v1/login">{data.google ? "Sign in with Google" : "Sign in"}</a>
+                  </>
+                ) : <p><strong>Google sign-in</strong> · Coming soon</p>}
+              </>
+            )}
+            {!data.liveAI && <p><strong>AI reviews</strong> · Paid feature coming soon. Rule-based reviews are free.</p>}
+            <button className="primary">Close</button>
+          </form>
+        </dialog>
       </header>
       {page === "Home" ? (
         <section className="home">

@@ -408,13 +408,31 @@ nav button.active {
 header .spacer {
   display: none;
 }
-.avatar {
-  font: 14px var(--mono);
-  display: grid;
-  place-items: center;
+.account-panel {
+  margin: auto;
+  width: min(410px, 92vw);
+  padding: 24px;
+  background: var(--bg);
+  color: var(--ink);
   border: var(--rule);
-  height: 32px;
-  width: 32px;
+  white-space: normal;
+}
+.account-panel::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.account-panel form {
+  display: grid;
+  gap: 16px;
+  font: 15px/1.5 var(--sans, sans-serif);
+}
+.account-panel a {
+  text-decoration: underline;
+}
+.review-plan {
+  padding: 12px;
+  margin-block: 12px;
+  font-size: 13px;
+  border-left: 3px solid var(--accent);
   background: var(--paper);
 }
 header:has(+ .studio) {

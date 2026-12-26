@@ -186,7 +186,7 @@ function Form({
     </>
   );
 }
-type Props = { catalog: Part[]; templates: Template[]; page: string };
+type Props = { catalog: Part[]; templates: Template[]; page: string; liveAI: boolean };
 export default function Editor(p: Props) {
   return (
     <ReactFlowProvider>
@@ -194,7 +194,7 @@ export default function Editor(p: Props) {
     </ReactFlowProvider>
   );
 }
-function Studio({ catalog, templates, page }: Props) {
+function Studio({ catalog, templates, page, liveAI }: Props) {
   useEffect(() => {
     if (innerWidth <= 950) {
       L(false);
@@ -402,7 +402,7 @@ function Studio({ catalog, templates, page }: Props) {
               onClick={() => run("review")}
             >
               <ScanText />
-              AI Review
+              {liveAI ? "AI Review" : "Free review"}
             </button>
             <button
               disabled={!!busy}
@@ -880,6 +880,12 @@ function Studio({ catalog, templates, page }: Props) {
                 <h2>{tab}</h2>
                 {tab === "Review" && !readonly && (
                   <>
+                    {!liveAI && (
+                      <div className="review-plan">
+                        <strong>AI reviews · Coming soon</strong>
+                        <p>Live AI will be a paid feature. Free reviews use architecture rules and engineering notes.</p>
+                      </div>
+                    )}
                     <label className="folio" htmlFor="review-question">
                       Architecture question
                     </label>

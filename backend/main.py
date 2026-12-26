@@ -23,7 +23,8 @@ if prod and (
 ):
     raise RuntimeError("Production requires Redis, PostgreSQL and SESSION_SECRET")
 oauth = OAuth()
-enabled = bool(os.getenv("OIDC_ID"))
+enabled = all(os.getenv(k) for k in ("OIDC_ID", "OIDC_SECRET", "OIDC_DISCOVERY", "OIDC_CALLBACK"))
+google = os.getenv("OIDC_DISCOVERY") == "https://accounts.google.com/.well-known/openid-configuration"
 if enabled:
     oauth.register(
         "identity",
@@ -129,6 +130,8 @@ async def login(req: Request):
 
 @router.get("/callback")
 async def callback(req: Request):
+    if not enabled:
+        raise HTTPException(404)
     token = await oauth.identity.authorize_access_token(req)
     subject = token["userinfo"]["sub"]
     with Session(engine) as db:
@@ -154,9 +157,30 @@ def health():
     return {"status": "ok"}
 
 
+@router.post("/logout")
+def logout(req: Request):
+    if not req.state.auth:
+        raise HTTPException(401)
+    with Session(engine) as db:
+        login = db.get(Login, req.cookies["dc"])
+        if login:
+            db.delete(login)
+            db.commit()
+    req.session.clear()
+    response = JSONResponse({"ok": True})
+    response.delete_cookie("dc", secure=prod, httponly=True)
+    return response
+
+
 @router.get("/components")
-def components():
-    return dict(groups=registry, catalog=catalog, templates=templates, oauth=enabled)
+def components(req: Request):
+    return dict(
+        groups=registry, catalog=catalog, templates=templates, oauth=enabled,
+        google=enabled and google, authenticated=req.state.auth,
+        liveAI=bool(redis and os.getenv("LLM_KEY") and os.getenv("MODEL") and
+                    all(float(os.getenv(k) or 0) > 0 for k in
+                        ("DAILY_USD", "DAILY_TOKENS", "MAX_USD_PER_MILLION"))),
+    )
 
 
 @router.get("/templates")

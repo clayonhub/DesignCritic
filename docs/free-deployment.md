@@ -37,6 +37,21 @@ Inspect the staged files before committing. Do not include .env, database files 
 4. Confirm the plan is Free and no paid resources are listed, then deploy. Render supplies the HTTPS address. Open the address shown in the dashboard. The exact hostname depends on availability.
 5. On startup the service runs Alembic, indexes local engineering notes and loads the archived fixture results once if the evaluation history is empty. No live model call occurs. The original fixture timestamp is preserved.
 
+## Optional Google sign-in
+
+Guest mode works without credentials. For Google sign-in, configure a [Google OpenID Connect web client](https://developers.google.com/identity/openid-connect/openid-connect). Register the exact redirect URI below for the current Render hostname. Update both copies if the domain changes.
+
+Set these four environment variables on the Render web service and redeploy. Store the secret only in the hosting provider's secret settings.
+
+| Variable | Value |
+| --- | --- |
+| OIDC_ID | Google web client ID |
+| OIDC_SECRET | Google web client secret |
+| OIDC_DISCOVERY | https://accounts.google.com/.well-known/openid-configuration |
+| OIDC_CALLBACK | https://designcritic.onrender.com/api/v1/callback |
+
+Test with an allowed Google account. Sign in, save a design, sign out and verify that the guest dashboard cannot see the account's designs. Sign in again to check persistence. Export any guest work before signing in. Guest records remain separate.
+
 ## 4. Verify and maintain
 
 - Open **/live** on the assigned domain. It should show **ok**. This health check avoids touching the external stores. **/api/v1/health** verifies both PostgreSQL and Redis.

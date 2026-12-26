@@ -141,6 +141,22 @@ def test_all_rules():
     assert expected - found == set()
 
 
+def test_account_logout():
+    from sqlalchemy.orm import Session
+    from storage import User
+
+    owner, sid, _ = identify(None)
+    with Session(engine) as db:
+        db.get(User, owner).subject = "test-" + sid
+        db.commit()
+    with TestClient(app, headers={"x-design": "1"}) as client:
+        client.cookies.set("dc", sid, domain="testserver.local")
+        assert client.get("/api/v1/components").json()["authenticated"]
+        assert client.post("/api/v1/logout", json={}).status_code == 200
+        assert not client.get("/api/v1/components").json()["authenticated"]
+        assert not identify(sid)[2]
+
+
 def test_session():
     h = {"x-design": "1"}
     d = design().model_dump()
